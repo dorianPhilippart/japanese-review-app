@@ -241,7 +241,8 @@ function makeReviewId(){
 function queueCloudReview(item,ok){
   if(!cloudUser)return;
   const queue=reviewQueue();
-  queue.push({id:makeReviewId(),vocabularyId:item.id||null,word:item.word,result:ok,mode:session?.mode||'quick'});
+  const mode = session?.mode === 'sentence' ? 'mcq' : session?.mode || 'quick';
+  queue.push({id:makeReviewId(),vocabularyId:item.id||null,word:item.word,result:ok,mode});
   saveReviewQueue(queue);
   flushReviewQueue();
 }
@@ -405,6 +406,7 @@ async function initializeCloud(){
 }
 
 function go(next){
+  if (route === 'sentence' && 'speechSynthesis' in window) speechSynthesis.cancel();
   route=next; session=null;
   const activeRoute=next==='kanji'?'library':['home','progress','library','guide'].includes(next)?next:next==='account'?null:'quick';
   document.querySelectorAll('.nav-item').forEach(button => {
@@ -470,18 +472,29 @@ function renderHome(){
       <button class="mode-card" data-start="mcq"><span class="mode-icon">三</span><strong>${t("QCM")}</strong><small>${t("Choisir sans hésiter")}</small></button>
       <button class="mode-card" data-start="quick"><span class="mode-icon">⚡</span><strong>${t("Cartes flash")}</strong><small>${t("Quiz rapide interactif")}</small></button>
       <button class="mode-card targeted" data-start="weak"><span class="mode-icon">的</span><span><strong>${t("Révision ciblée")}</strong><small>${t("Revoir d’abord tes cartes les plus faibles")}</small></span></button>
+      <button class="mode-card targeted sentence-mode" data-start="sentence"><span class="mode-icon" aria-hidden="true">文</span><span><strong>${t("Phrase à trous")}</strong><small>${t("Écouter et choisir le mot manquant")}</small></span></button>
     </div>
   </section>`;
 }
 
-function startQuiz(mode){ session={mode,cards:selectCards(mode),index:0,score:0,answered:false}; renderQuestion(); }
+function startQuiz(mode){
+  const cards = mode === 'sentence' ? selectSentenceCards() : selectCards(mode);
+  if (!cards.length) {
+    app.innerHTML = `<section class="result"><p>${t('Aucune question disponible pour ce niveau.')}</p>
+      <button type="button" class="secondary" data-go="home">${t('Retour à l’accueil')}</button></section>`;
+    return;
+  }
+  session = { mode, cards, index:0, score:0, answered:false };
+  renderQuestion();
+}
 
 function renderQuestion(){
   const s=session,item=s.cards[s.index],progress=(s.index/s.cards.length)*100;
-  const names={recognition:t("Reconnaissance"),typing:t("Saisie"),mcq:t("QCM"),quick:t("Quiz rapide"),weak:t("Révision ciblée"),due:t("Révisions dues")};
+  const names={recognition:t("Reconnaissance"),typing:t("Saisie"),mcq:t("QCM"),quick:t("Quiz rapide"),weak:t("Révision ciblée"),due:t("Révisions dues"),sentence:t("Phrase à trous")};
   app.innerHTML=`<div class="quiz-head"><button data-go="home" aria-label="${t("Quitter")}">×</button><div class="quiz-meta"><strong>${names[s.mode]}</strong><small>${t("{n} sur {total}", {n:s.index+1, total:s.cards.length})} · ${item.level}</small></div><div class="score-pill">${s.score}</div></div><div class="quiz-progress"><div style="width:${progress}%"></div></div><div id="questionArea"></div>`;
   const area=document.querySelector('#questionArea');
-  if (s.mode === 'typing') renderTyping(area,item);
+  if (s.mode === 'sentence') renderSentenceQuestion(area,item);
+  else if (s.mode === 'typing') renderTyping(area,item);
   else if (['quick','weak','due'].includes(s.mode)) renderFlash(area,item);
   else renderChoices(area,item,s.mode);
   if (s.mode === 'recognition') playCardAudio(item);

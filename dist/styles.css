@@ -75,6 +75,14 @@ p { line-height: 1.55; }
 .mode-card small { display: block; color: var(--muted); line-height: 1.35; font-size: .78rem; }
 .mode-card.targeted { grid-column: 1 / -1; min-height: 98px; display: grid; grid-template-columns: 42px 1fr; align-items: center; gap: 14px; }
 .mode-card.targeted .mode-icon { margin: 0; background: #eadff4; color: #70428c; }
+.mode-card.sentence-mode .mode-icon { background: #dceaf7; color: #245d93; }
+.sentence-prompt { min-height: 220px; padding: 18px; }
+.sentence-text { font-size: clamp(1.3rem, 5vw, 2rem); line-height: 1.65; overflow-wrap: anywhere; }
+.sentence-gap, .sentence-answer { border-radius: 6px; padding: 0 4px; background: #edf2fb; color: #245d93; }
+.sentence-gap { white-space: nowrap; border-bottom: 2px solid currentColor; }
+.sentence-option { font-size: 1.1rem; }
+.sentence-translation { font-weight: 400; color: var(--ink); margin: 8px 0; }
+#sentenceNext { margin-top: 12px; }
 
 .study-config { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; padding: 15px; border: 1px solid var(--line); border-radius: 20px; background: rgba(255,253,248,.75); }
 .goal-config { grid-column: 1 / -1; }
