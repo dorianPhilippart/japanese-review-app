@@ -7,7 +7,7 @@ Application PWA mobile pour réviser le vocabulaire et les kanji japonais.
 - reconnaissance du sens ;
 - saisie de lectures en hiragana ou rōmaji ;
 - QCM ;
-- phrases à trous N5, N4 et N3 avec lecture automatique avant et après correction ;
+- 60 phrases à trous N5, N4 et N3 avec lecture automatique avant et après correction ;
 - cartes mémoire interactives ;
 - vocabulaire JLPT N5, N4 et N3 ;
 - bibliothèque de 1 328 cartes de vocabulaire avec recherche et prononciation, dont 84 avec un exemple traduit ;
